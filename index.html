@@ -2412,7 +2412,7 @@ function toChooser(){el('shell').classList.remove('active');el('login').style.di
 function doLogin(){
   logEvent('login','portal:'+state.role);
   el('login').style.display='none';
-  enterRole('patient');
+  enterRole('admin');
   toast('Logged in','info');
 }
 function switchRole(role){
@@ -2426,7 +2426,7 @@ function logout(){
   closeDrawer();
   el('shell').classList.remove('active');
   el('chooser').style.display='none';
-  el('login').style.display='none';enterRole('admin');
+  el('login').style.display='grid';
   window.scrollTo(0,0);
 }
 
@@ -2498,7 +2498,7 @@ el('sideScrim').addEventListener('click',closeDrawer);
 /* boot: start on login screen */
 el('shell').classList.remove('active');
 el('chooser').style.display='none';
-el('login').style.display='none';enterRole('admin');
+el('login').style.display='grid';
 logEvent('page_load','admin');
 </script>
 "></iframe>
@@ -3401,8 +3401,17 @@ function goTab(k){state.view=k;state.tab=k;render();el('body').scrollTop=0}
 function goView(v){if(v==='bookflow')state.bStep=1;state.view=v;render();el('body').scrollTop=0}
 function setRole(r){state.role=r;state.view='home';state.tab='home';state.bStep=1;
  document.querySelectorAll('#roleSeg button').forEach(b=>b.classList.toggle('active',b.dataset.role===r));
- document.body.classList.toggle('admin-mode', r==='admin');
- if(r==='admin'){var af=document.getElementById('adminPortal'); if(af&&!af.getAttribute('data-loaded')){af.setAttribute('srcdoc', af.getAttribute('data-srcdoc')); af.removeAttribute('data-srcdoc'); af.setAttribute('data-loaded','1');}}
+ if(r==='admin'){
+  state.screen='app';
+  document.body.classList.add('admin-mode');
+  var af=document.getElementById('adminPortal'); if(af){af.srcdoc=af.getAttribute('data-srcdoc');}
+ }else{
+  state.screen='splash';
+  document.body.classList.remove('admin-mode');
+ }
+ render()}
+function enterApp(){state.screen='app';state.view='home';state.tab='home';state.bStep=1;
+ document.body.classList.remove('admin-mode');
  render()}
 
 /* ---- clicks ---- */
@@ -3413,10 +3422,10 @@ document.addEventListener('click',e=>{
  if(t.hasAttribute('data-callcam')){_callCamOff=!_callCamOff;t.classList.toggle('off',_callCamOff);t.innerHTML=_callCamOff?ic('videooff'):ic('video');const sa=el('selfAv');if(sa)sa.textContent=_callCamOff?'⌀':'SN';return toast(_callCamOff?'Camera off':'Camera on')}
  if(t.hasAttribute('data-callend')){stopCall();goView('apptdetail');return toast('Call ended')}
  if(t.hasAttribute('data-splash-start')){state.screen='login';return render()}
- if(t.hasAttribute('data-login-go')){state.screen='app';state.role='patient';state.view='home';state.tab='home';render();return toast('Welcome back, Shoaib')}
- if(t.hasAttribute('data-logout')){state.screen='login';return render()}
+ if(t.hasAttribute('data-login-go')){enterApp();return toast('Welcome back')}
+ if(t.hasAttribute('data-logout')){state.screen='login';document.body.classList.remove('admin-mode');return render()}
  if(t.hasAttribute('data-eye')){const pw=el('pw');if(pw){const s=pw.type==='text';pw.type=s?'password':'text';t.innerHTML=s?ic('eye'):ic('eyeoff')}return}
- if(t.dataset.role!==undefined){state.screen='app';return setRole(t.dataset.role)}
+ if(t.dataset.role!==undefined){return setRole(t.dataset.role)}
  if(t.dataset.tab!==undefined)return goTab(t.dataset.tab);
  if(t.hasAttribute('data-appt')){state.apptId=t.getAttribute('data-appt');return goView('apptdetail')}
  if(t.hasAttribute('data-thread')){state.thread=t.getAttribute('data-thread');return goView('convo')}
